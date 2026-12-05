@@ -1,16 +1,19 @@
 {
   "compilerOptions": {
     "target": "esnext",
-    "moduleResolution": "node",
-    "baseUrl": "./",
-    "jsx": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react",
     "declaration": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
     "paths": {
-      "@/*": ["src/*"],
-      "@@/*": ["src/.umi/*"],
-      "rc-rate": ["src/index.tsx"]
-    }
-  }
+      "@/*": ["./src/*"],
+      "@@/*": ["./.dumi/tmp/*"],
+      "@rc-component/rate": ["./src/index.tsx"]
+    },
+    "strict": false,
+    "module": "ESNext"
+  },
+  "include": ["global.d.ts", ".fatherrc.ts", ".dumirc.ts", "src", "docs", "tests"],
+  "exclude": ["node_modules", "lib", "es", "dist", "docs-dist", ".dumi"]
 }
