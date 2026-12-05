@@ -6,6 +6,8 @@ export interface StarProps {
   value?: number;
   index?: number;
   prefixCls?: string;
+  /** Space after this item; the last item never gets it. */
+  spacing?: number | string;
   allowHalf?: boolean;
   disabled?: boolean;
   onHover?: (e: React.MouseEvent<HTMLDivElement>, index: number) => void;
@@ -27,6 +29,7 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
     characterRender,
     index,
     count,
+    spacing,
     value,
     allowHalf,
     focused,
@@ -78,7 +81,11 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
   const characterNode = typeof character === 'function' ? character(props) : character;
 
   let start: React.ReactNode = (
-    <li className={clsx(Array.from(classNameList))} ref={ref}>
+    <li
+      className={clsx(Array.from(classNameList))}
+      style={spacing !== undefined && index < count - 1 ? { marginInlineEnd: spacing } : undefined}
+      ref={ref}
+    >
       <div
         onClick={disabled ? null : onInternalClick}
         onKeyDown={disabled ? null : onInternalKeyDown}
