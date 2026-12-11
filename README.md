@@ -85,7 +85,7 @@ Then open `http://localhost:8000`.
 | `onBlur` | () => void | - | Blur callback. |
 | `onChange` | (value: number) => void | - | Value change callback. |
 | `onFocus` | () => void | - | Focus callback. |
-| `onHoverChange` | (value: number) => void | - | Hover value callback. |
+| `onHoverChange` | (value: number) => void | - | Reports the hovered value. At runtime, also receives `undefined` when hover resets on mouse leave or selection. |
 | `onKeyDown` | `React.KeyboardEventHandler<HTMLUListElement>` | - | Keydown callback. |
 | `onMouseEnter` | `React.MouseEventHandler<HTMLUListElement>` | - | Mouse enter callback. |
 | `onMouseLeave` | `React.MouseEventHandler<HTMLUListElement>` | - | Mouse leave callback. |
