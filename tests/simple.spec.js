@@ -32,6 +32,33 @@ const mockStarRect = (container, index, width = 2) => {
 };
 
 describe('rate', () => {
+  it('keeps only the committed rating checked during hover and after clearing', () => {
+    const { container, getAllByRole } = render(<Rate defaultValue={3} />);
+    const checked = () => getAllByRole('radio').map((star) => star.getAttribute('aria-checked'));
+    const selected = ['false', 'false', 'true', 'false', 'false'];
+
+    expect(checked()).toEqual(selected);
+    fireEvent.mouseMove(getStarHandler(container, 4));
+    expect(getStar(container, 4).className).toContain('rc-rate-star-full');
+    expect(checked()).toEqual(selected);
+
+    fireEvent.click(getStarHandler(container, 2));
+    expect(checked()).toEqual(['false', 'false', 'false', 'false', 'false']);
+  });
+
+  it('checks the partially filled star for a half rating', () => {
+    const { getAllByRole } = render(<Rate value={1.5} allowHalf disabled />);
+    const stars = getAllByRole('radio');
+    expect(stars.filter((star) => star.getAttribute('aria-checked') === 'true')).toEqual([
+      stars[1],
+    ]);
+  });
+
+  it('does not check an empty star for a fractional value below a half step', () => {
+    const { getAllByRole } = render(<Rate value={2.3} allowHalf />);
+    expect(getAllByRole('radio', { checked: true })).toEqual([getAllByRole('radio')[1]]);
+  });
+
   describe('full', () => {
     it('render works', () => {
       const { container } = render(<Rate count={3} value={1} className="custom" />);
@@ -65,7 +92,7 @@ describe('rate', () => {
       const handleChange = jest.fn();
       const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
       fireEvent.click(getStarHandler(container, 1));
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
     });
 
     it('click works in RTL', () => {
@@ -74,7 +101,7 @@ describe('rate', () => {
         <Rate count={3} value={1} direction="rtl" onChange={handleChange} />,
       );
       fireEvent.click(getStarHandler(container, 1));
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
     });
 
     it('support mouseMove', () => {
@@ -112,17 +139,17 @@ describe('rate', () => {
         const handleChange = jest.fn();
         const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-        expect(handleChange).toBeCalledWith(0);
+        expect(handleChange).toHaveBeenCalledWith(0);
         handleChange.mockReset();
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-        expect(handleChange).toBeCalledWith(2);
+        expect(handleChange).toHaveBeenCalledWith(2);
       });
 
       it('enter', () => {
         const handleChange = jest.fn();
         const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
         fireEvent.keyDown(getStarHandler(container, 2), { keyCode: KeyCode.ENTER });
-        expect(handleChange).toBeCalledWith(3);
+        expect(handleChange).toHaveBeenCalledWith(3);
       });
     });
 
@@ -133,10 +160,10 @@ describe('rate', () => {
           <Rate count={3} value={1} direction="rtl" onChange={handleChange} />,
         );
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-        expect(handleChange).toBeCalledWith(2);
+        expect(handleChange).toHaveBeenCalledWith(2);
         handleChange.mockReset();
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-        expect(handleChange).toBeCalledWith(0);
+        expect(handleChange).toHaveBeenCalledWith(0);
       });
 
       it('enter', () => {
@@ -145,7 +172,7 @@ describe('rate', () => {
           <Rate count={3} value={1} direction="rtl" onChange={handleChange} />,
         );
         fireEvent.keyDown(getStarHandler(container, 2), { keyCode: KeyCode.ENTER });
-        expect(handleChange).toBeCalledWith(3);
+        expect(handleChange).toHaveBeenCalledWith(3);
       });
     });
   });
@@ -198,10 +225,10 @@ describe('rate', () => {
         <Rate count={3} value={1.5} allowHalf onChange={handleChange} />,
       );
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-      expect(handleChange).toBeCalledWith(1);
+      expect(handleChange).toHaveBeenCalledWith(1);
       handleChange.mockReset();
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
     });
 
     it('support keyboard in RTL', () => {
@@ -210,10 +237,10 @@ describe('rate', () => {
         <Rate count={3} value={1.5} allowHalf direction="rtl" onChange={handleChange} />,
       );
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
       handleChange.mockReset();
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-      expect(handleChange).toBeCalledWith(1);
+      expect(handleChange).toHaveBeenCalledWith(1);
     });
 
     it('hover Rate of allowHalf', () => {
@@ -245,13 +272,13 @@ describe('rate', () => {
       );
       fireEvent.click(getStarHandler(container, 3));
       fireEvent.click(getStarHandler(container, 3));
-      expect(handleChange).toBeCalledWith(4);
+      expect(handleChange).toHaveBeenCalledWith(4);
     });
     it('allowClear is true', () => {
       const handleChange = jest.fn();
       const { container } = render(<Rate count={5} value={4} onChange={handleChange} />);
       fireEvent.click(getStarHandler(container, 3));
-      expect(handleChange).toBeCalledWith(0);
+      expect(handleChange).toHaveBeenCalledWith(0);
     });
     it('cleaned star disable hover', () => {
       const { container } = render(<Rate count={5} defaultValue={4} />);
@@ -276,7 +303,7 @@ describe('rate', () => {
       act(() => {
         rateRef.current.focus();
       });
-      expect(handleFocus).toBeCalled();
+      expect(handleFocus).toHaveBeenCalled();
     });
 
     it('blur()', () => {
@@ -287,13 +314,13 @@ describe('rate', () => {
         rateRef.current.focus();
         rateRef.current.blur();
       });
-      expect(handleBlur).toBeCalled();
+      expect(handleBlur).toHaveBeenCalled();
     });
 
     it('autoFocus', () => {
       const handleFocus = jest.fn();
       render(<Rate autoFocus count={3} value={1} onFocus={handleFocus} />);
-      expect(handleFocus).toBeCalled();
+      expect(handleFocus).toHaveBeenCalled();
     });
   });
 

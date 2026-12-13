@@ -199,6 +199,8 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
 
   // =========================== Render ===========================
   // >>> Star
+  // The last filled or partially filled star represents the committed rating.
+  const checkedStar = Math.floor(value + (allowHalf ? 0.5 : 0));
   const starNodes = new Array(count)
     .fill(0)
     .map((item, index) => (
@@ -209,6 +211,7 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
         disabled={disabled}
         prefixCls={`${prefixCls}-star`}
         allowHalf={allowHalf}
+        checked={checkedStar === index + 1}
         value={hoverValue === null ? value : hoverValue}
         onClick={onClick}
         onHover={onHover}
