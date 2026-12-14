@@ -302,6 +302,21 @@ describe('rate', () => {
       const { container } = render(<Rate count={3} value={1} direction="rtl" />);
       expect(getRate(container).classList.contains('rc-rate-rtl')).toBe(true);
     });
+    it('clears the hover preview when disabled during a hover', () => {
+      const onChange = jest.fn();
+      const { container, rerender } = render(<Rate count={3} value={1} onChange={onChange} />);
+      fireEvent.mouseMove(getStarHandler(container, 2));
+      expect(getStar(container, 2).classList.contains('rc-rate-star-full')).toBe(true);
+
+      rerender(<Rate count={3} value={1} onChange={onChange} disabled />);
+      expect(getStar(container, 2).classList.contains('rc-rate-star-zero')).toBe(true);
+      fireEvent.mouseLeave(getRate(container));
+
+      rerender(<Rate count={3} value={1} onChange={onChange} />);
+      expect(getStar(container, 2).classList.contains('rc-rate-star-zero')).toBe(true);
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
     it('disabled', () => {
       const { container } = render(<Rate count={3} value={1} disabled />);
       expect(getRate(container).classList.contains('rc-rate-disabled')).toBe(true);
