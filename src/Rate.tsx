@@ -6,8 +6,10 @@ import Star from './Star';
 import useRefs from './useRefs';
 import { getOffsetLeft } from './util';
 
-export interface RateProps
-  extends Pick<StarProps, 'count' | 'character' | 'characterRender' | 'allowHalf' | 'disabled'> {
+export interface RateProps extends Pick<
+  StarProps,
+  'count' | 'character' | 'characterRender' | 'allowHalf' | 'disabled'
+> {
   value?: number;
   defaultValue?: number;
   allowClear?: boolean;
@@ -196,6 +198,13 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
       triggerFocus();
     }
   }, []);
+
+  React.useEffect(() => {
+    if (disabled) {
+      setHoverValue(null);
+      setCleanedValue(null);
+    }
+  }, [disabled, setHoverValue, setCleanedValue]);
 
   // =========================== Render ===========================
   // >>> Star
