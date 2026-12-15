@@ -15,4 +15,12 @@ describe('props', () => {
       expect(span.textContent).toEqual(String(index));
     });
   });
+
+  it('starsSpacing', () => {
+    const { container } = render(<Rate starsSpacing={4} />);
+    const stars = container.querySelectorAll('li');
+    expect(stars[0].style.marginInlineEnd).toEqual('4px');
+    expect(stars[3].style.marginInlineEnd).toEqual('4px');
+    expect(stars[4].style.marginInlineEnd).toEqual('');
+  });
 });

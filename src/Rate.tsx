@@ -6,12 +6,16 @@ import Star from './Star';
 import useRefs from './useRefs';
 import { getOffsetLeft } from './util';
 
-export interface RateProps
-  extends Pick<StarProps, 'count' | 'character' | 'characterRender' | 'allowHalf' | 'disabled'> {
+export interface RateProps extends Pick<
+  StarProps,
+  'count' | 'character' | 'characterRender' | 'allowHalf' | 'disabled'
+> {
   value?: number;
   defaultValue?: number;
   allowClear?: boolean;
   style?: React.CSSProperties;
+  /** Space between rating items, e.g. `4` or `'0.5em'`. */
+  starsSpacing?: number | string;
   prefixCls?: string;
   onChange?: (value: number) => void;
   onHoverChange?: (value: number) => void;
@@ -54,6 +58,7 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
     // Display
     character = '★',
     characterRender,
+    starsSpacing,
 
     // Meta
     disabled,
@@ -215,6 +220,7 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
         key={item || index}
         character={character}
         characterRender={characterRender}
+        spacing={starsSpacing}
         focused={focused}
       />
     ));

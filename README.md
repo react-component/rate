@@ -79,6 +79,7 @@ Then open `http://localhost:8000`.
 | `id` | string | - | Root element id. |
 | `keyboard` | boolean | true | Enable keyboard control. |
 | `prefixCls` | string | `'rc-rate'` | Prefix class name. |
+| `starsSpacing` | number \| string | - | Space between rating items. Overrides the stylesheet's 8px; the last item gets none. |
 | `style` | React.CSSProperties | - | Root style. |
 | `tabIndex` | number | 0 | Root tab index. |
 | `value` | number | - | Controlled value. |
