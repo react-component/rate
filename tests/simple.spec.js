@@ -351,6 +351,17 @@ describe('rate', () => {
       expect(mockChange).not.toHaveBeenCalled();
       expect(mockKeyDown).toHaveBeenCalled();
     });
+
+    it('should ignore Enter key on star when keyboard is false', () => {
+      const mockChange = jest.fn();
+      const mockKeyDown = jest.fn();
+      const { container } = render(
+        <Rate defaultValue={3} onChange={mockChange} onKeyDown={mockKeyDown} keyboard={false} />,
+      );
+      fireEvent.keyDown(getStarHandler(container, 1), { keyCode: KeyCode.ENTER });
+      expect(mockChange).not.toHaveBeenCalled();
+      expect(mockKeyDown).toHaveBeenCalled();
+    });
   });
 
   describe('html attributes', () => {

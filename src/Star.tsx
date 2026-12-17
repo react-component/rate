@@ -17,6 +17,7 @@ export interface StarProps {
   characterRender?: (origin: React.ReactElement, props: StarProps) => React.ReactNode;
   focused?: boolean;
   count?: number;
+  keyboard?: boolean;
 }
 
 function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
@@ -30,6 +31,7 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
     value,
     allowHalf,
     focused,
+    keyboard = true,
     onHover,
     onClick,
   } = props;
@@ -44,7 +46,7 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
   };
 
   const onInternalKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
-    if (e.keyCode === KeyCode.ENTER) {
+    if (keyboard && e.keyCode === KeyCode.ENTER) {
       onClick(e, index);
     }
   };

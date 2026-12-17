@@ -216,6 +216,7 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
         character={character}
         characterRender={characterRender}
         focused={focused}
+        keyboard={keyboard}
       />
     ));
 
