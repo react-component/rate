@@ -85,7 +85,7 @@ npm start
 | `onBlur` | () => void | - | 失焦回调。 |
 | `onChange` | (value: number) => void | - | 值变化回调。 |
 | `onFocus` | () => void | - | 聚焦回调。 |
-| `onHoverChange` | (value: number) => void | - | 悬浮值回调。 |
+| `onHoverChange` | (value: number) => void | - | 报告鼠标悬停时的分值。鼠标移出或选择分值导致悬停状态重置时，运行时还会传入 `undefined`。 |
 | `onKeyDown` | `React.KeyboardEventHandler<HTMLUListElement>` | - | 按键回调。 |
 | `onMouseEnter` | `React.MouseEventHandler<HTMLUListElement>` | - | 鼠标进入回调。 |
 | `onMouseLeave` | `React.MouseEventHandler<HTMLUListElement>` | - | 鼠标离开回调。 |
