@@ -172,16 +172,16 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
 
     if (keyboard) {
       if (keyCode === KeyCode.RIGHT && value < count && !reverse) {
-        changeValue(value + step);
+        changeValue(Math.min(count, value + step));
         event.preventDefault();
       } else if (keyCode === KeyCode.LEFT && value > 0 && !reverse) {
-        changeValue(value - step);
+        changeValue(Math.max(0, value - step));
         event.preventDefault();
       } else if (keyCode === KeyCode.RIGHT && value > 0 && reverse) {
-        changeValue(value - step);
+        changeValue(Math.max(0, value - step));
         event.preventDefault();
       } else if (keyCode === KeyCode.LEFT && value < count && reverse) {
-        changeValue(value + step);
+        changeValue(Math.min(count, value + step));
         event.preventDefault();
       }
     }
