@@ -32,6 +32,21 @@ const mockStarRect = (container, index, width = 2) => {
 };
 
 describe('rate', () => {
+  it.each([
+    ['ltr', 0.5, KeyCode.LEFT, 0],
+    ['ltr', 4.5, KeyCode.RIGHT, 5],
+    ['rtl', 0.5, KeyCode.RIGHT, 0],
+    ['rtl', 4.5, KeyCode.LEFT, 5],
+  ])('clamps keyboard changes in %s from %s', (direction, value, keyCode, expected) => {
+    const onChange = jest.fn();
+    const { container } = render(
+      <Rate direction={direction} value={value} count={5} onChange={onChange} />,
+    );
+
+    fireEvent.keyDown(getRate(container), { keyCode });
+    expect(onChange).toHaveBeenCalledWith(expected);
+  });
+
   describe('full', () => {
     it('render works', () => {
       const { container } = render(<Rate count={3} value={1} className="custom" />);
