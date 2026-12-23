@@ -151,6 +151,23 @@ describe('rate', () => {
   });
 
   describe('allowHalf', () => {
+    it.each([
+      ['ltr', 80, 30, 1.5],
+      ['rtl', 80, 30, 2],
+      ['ltr', 20, 15, 2],
+      ['rtl', 20, 15, 1.5],
+    ])('uses the displayed width in %s at %ipx', (direction, width, x, expected) => {
+      const onHoverChange = jest.fn();
+      const { container } = render(
+        <Rate allowHalf direction={direction} onHoverChange={onHoverChange} />,
+      );
+      mockStarRect(container, 1, width);
+      // A transform changes the bounding rectangle but not the layout width.
+      Object.defineProperty(getStar(container, 1), 'clientWidth', { value: 40 });
+      mouseMoveWithPageX(getStarHandler(container, 1), x);
+      expect(onHoverChange).toHaveBeenCalledWith(expected);
+    });
+
     it('render works', () => {
       const { container } = render(<Rate count={3} value={1.5} allowHalf className="custom" />);
       expect(getRate(container)).toMatchSnapshot();
