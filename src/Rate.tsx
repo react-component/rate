@@ -100,8 +100,9 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
     let starValue = index + 1;
     if (allowHalf) {
       const starEle = getStarRef(index);
-      const leftDis = getOffsetLeft(starEle);
-      const width = starEle.clientWidth;
+      const rect = starEle.getBoundingClientRect();
+      const leftDis = getOffsetLeft(starEle, rect);
+      const { width } = rect;
       if (reverse && x - leftDis > width / 2) {
         starValue -= 0.5;
       } else if (!reverse && x - leftDis < width / 2) {

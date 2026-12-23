@@ -13,13 +13,12 @@ function getScroll(w: Window) {
   return ret;
 }
 
-function getClientPosition(elem: HTMLElement) {
+function getClientPosition(elem: HTMLElement, box: DOMRect) {
   let x: number;
   let y: number;
   const doc = elem.ownerDocument;
   const { body } = doc;
   const docElem = doc && doc.documentElement;
-  const box = elem.getBoundingClientRect();
   x = box.left;
   y = box.top;
   x -= docElem.clientLeft || body.clientLeft || 0;
@@ -30,8 +29,8 @@ function getClientPosition(elem: HTMLElement) {
   };
 }
 
-export function getOffsetLeft(el: HTMLElement) {
-  const pos = getClientPosition(el);
+export function getOffsetLeft(el: HTMLElement, box = el.getBoundingClientRect()) {
+  const pos = getClientPosition(el, box);
   const doc = el.ownerDocument;
   // Only IE use `parentWindow`
   const w: Window = doc.defaultView || (doc as any).parentWindow;
