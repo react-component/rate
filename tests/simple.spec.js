@@ -107,6 +107,48 @@ describe('rate', () => {
       expect(getStar(container, 1).classList.contains('rc-rate-star-focused')).toBe(false);
     });
 
+    it.each([
+      ['ltr', KeyCode.RIGHT],
+      ['rtl', KeyCode.LEFT],
+    ])('show keyboard changes during a hover preview in %s', (direction, keyCode) => {
+      const onChange = jest.fn();
+      const onHoverChange = jest.fn();
+      const { container } = render(
+        <Rate
+          direction={direction}
+          defaultValue={1}
+          onChange={onChange}
+          onHoverChange={onHoverChange}
+        />,
+      );
+
+      fireEvent.mouseMove(getStarHandler(container, 3));
+      expect(getStar(container, 3).classList.contains('rc-rate-star-full')).toBe(true);
+
+      fireEvent.keyDown(getRate(container), { keyCode });
+      expect(onChange).toHaveBeenLastCalledWith(2);
+      expect(getStar(container, 1).classList.contains('rc-rate-star-full')).toBe(true);
+      expect(getStar(container, 2).classList.contains('rc-rate-star-zero')).toBe(true);
+      expect(onHoverChange).toHaveBeenLastCalledWith(undefined);
+
+      fireEvent.keyDown(getRate(container), { keyCode });
+      expect(onHoverChange).toHaveBeenCalledTimes(2);
+      fireEvent.mouseMove(getStarHandler(container, 4));
+      expect(onHoverChange).toHaveBeenLastCalledWith(5);
+    });
+
+    it.each([
+      [false, KeyCode.RIGHT],
+      [true, KeyCode.TAB],
+    ])('keep hover for unhandled keys with keyboard=%s and keyCode=%s', (keyboard, keyCode) => {
+      const onHoverChange = jest.fn();
+      const { container } = render(<Rate keyboard={keyboard} onHoverChange={onHoverChange} />);
+      fireEvent.mouseMove(getStarHandler(container, 3));
+      fireEvent.keyDown(getRate(container), { keyCode });
+      expect(onHoverChange).toHaveBeenCalledTimes(1);
+      expect(getStar(container, 3).classList.contains('rc-rate-star-full')).toBe(true);
+    });
+
     describe('support keyboard', () => {
       it('left & right', () => {
         const handleChange = jest.fn();
