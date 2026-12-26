@@ -303,8 +303,16 @@ describe('rate', () => {
       expect(getRate(container).classList.contains('rc-rate-rtl')).toBe(true);
     });
     it('disabled', () => {
-      const { container } = render(<Rate count={3} value={1} disabled />);
+      const { container, getAllByRole, rerender } = render(<Rate count={3} value={1} disabled />);
       expect(getRate(container).classList.contains('rc-rate-disabled')).toBe(true);
+      getAllByRole('radio').forEach((star) => {
+        expect(star.getAttribute('aria-disabled')).toBe('true');
+      });
+
+      rerender(<Rate count={3} value={1} />);
+      getAllByRole('radio').forEach((star) => {
+        expect(star.hasAttribute('aria-disabled')).toBe(false);
+      });
     });
   });
 
