@@ -6,8 +6,10 @@ import Star from './Star';
 import useRefs from './useRefs';
 import { getOffsetLeft } from './util';
 
-export interface RateProps
-  extends Pick<StarProps, 'count' | 'character' | 'characterRender' | 'allowHalf' | 'disabled'> {
+export interface RateProps extends Pick<
+  StarProps,
+  'count' | 'character' | 'characterRender' | 'allowHalf' | 'disabled'
+> {
   value?: number;
   defaultValue?: number;
   allowClear?: boolean;
@@ -171,6 +173,10 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
     const step = allowHalf ? 0.5 : 1;
 
     if (keyboard) {
+      if (hoverValue !== null && (keyCode === KeyCode.LEFT || keyCode === KeyCode.RIGHT)) {
+        onMouseLeaveCallback();
+      }
+
       if (keyCode === KeyCode.RIGHT && value < count && !reverse) {
         changeValue(value + step);
         event.preventDefault();
