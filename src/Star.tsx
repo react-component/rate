@@ -84,6 +84,7 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
         onKeyDown={disabled ? null : onInternalKeyDown}
         onMouseMove={disabled ? null : onInternalHover}
         role="radio"
+        aria-disabled={disabled || undefined}
         aria-checked={value > index ? 'true' : 'false'}
         aria-posinset={index + 1}
         aria-setsize={count}
