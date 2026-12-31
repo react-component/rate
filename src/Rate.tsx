@@ -207,6 +207,7 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
         index={index}
         count={count}
         disabled={disabled}
+        keyboard={keyboard}
         prefixCls={`${prefixCls}-star`}
         allowHalf={allowHalf}
         value={hoverValue === null ? value : hoverValue}

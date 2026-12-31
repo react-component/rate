@@ -108,6 +108,11 @@ describe('rate', () => {
     });
 
     describe('support keyboard', () => {
+      const activationKeys = [
+        ['Enter', KeyCode.ENTER],
+        ['Space', KeyCode.SPACE],
+      ];
+
       it('left & right', () => {
         const handleChange = jest.fn();
         const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
@@ -118,11 +123,46 @@ describe('rate', () => {
         expect(handleChange).toHaveBeenCalledWith(2);
       });
 
-      it('enter', () => {
+      it.each(activationKeys)('%s selects the focused star and prevents default', (_, keyCode) => {
         const handleChange = jest.fn();
-        const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
-        fireEvent.keyDown(getStarHandler(container, 2), { keyCode: KeyCode.ENTER });
+        const onKeyDown = jest.fn();
+        const { container } = render(
+          <Rate count={3} value={1} onChange={handleChange} onKeyDown={onKeyDown} />,
+        );
+        const star = getStarHandler(container, 2);
+        act(() => star.focus());
+        expect(document.activeElement).toBe(star);
+        const event = createEvent.keyDown(star, { keyCode });
+        fireEvent(star, event);
+
         expect(handleChange).toHaveBeenCalledWith(3);
+        expect(handleChange).toHaveBeenCalledTimes(1);
+        expect(event.defaultPrevented).toBe(true);
+        expect(onKeyDown).toHaveBeenCalledTimes(1);
+      });
+
+      it('ignores Space on a disabled star', () => {
+        const handleChange = jest.fn();
+        const { container } = render(<Rate disabled onChange={handleChange} />);
+        const star = getStarHandler(container, 0);
+        const event = createEvent.keyDown(star, { keyCode: KeyCode.SPACE });
+        fireEvent(star, event);
+
+        expect(handleChange).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+      });
+
+      it.each(activationKeys)('ignores %s keydown from a custom button', (_, keyCode) => {
+        const handleChange = jest.fn();
+        const { container } = render(
+          <Rate character={<button type="button">Star</button>} onChange={handleChange} />,
+        );
+        const button = container.querySelector('button');
+        const event = createEvent.keyDown(button, { keyCode });
+        fireEvent(button, event);
+
+        expect(handleChange).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
       });
     });
 
@@ -350,6 +390,13 @@ describe('rate', () => {
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
       expect(mockChange).not.toHaveBeenCalled();
       expect(mockKeyDown).toHaveBeenCalled();
+
+      const star = getStarHandler(container, 0);
+      const event = createEvent.keyDown(star, { keyCode: KeyCode.SPACE });
+      fireEvent(star, event);
+      expect(mockChange).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+      expect(mockKeyDown).toHaveBeenCalledTimes(2);
     });
   });
 
