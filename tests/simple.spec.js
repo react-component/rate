@@ -2,6 +2,7 @@ import { KeyCode } from '@rc-component/util';
 import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import Rate from '../src';
+import Star from '../src/Star';
 
 const getRate = (container) => container.querySelector('.rc-rate');
 const getStars = (container) => Array.from(container.querySelectorAll('li'));
@@ -32,6 +33,12 @@ const mockStarRect = (container, index, width = 2) => {
 };
 
 describe('rate', () => {
+  it('renders an unchecked star when checked is omitted', () => {
+    const { getByRole } = render(<Star index={0} count={1} value={1} prefixCls="rc-rate-star" />);
+
+    expect(getByRole('radio').getAttribute('aria-checked')).toBe('false');
+  });
+
   it('keeps only the committed rating checked during hover and after clearing', () => {
     const { container, getAllByRole } = render(<Rate defaultValue={3} />);
     const checked = () => getAllByRole('radio').map((star) => star.getAttribute('aria-checked'));
