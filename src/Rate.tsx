@@ -85,8 +85,12 @@ function Rate(props: RateProps, ref: React.Ref<RateRef>) {
   React.useImperativeHandle(ref, () => ({
     focus: triggerFocus,
     blur: () => {
-      if (!disabled) {
-        rateRef.current?.blur();
+      const rate = rateRef.current;
+      if (!disabled && rate) {
+        const { activeElement } = rate.getRootNode() as Document | ShadowRoot;
+        if (rate.contains(activeElement)) {
+          (activeElement as HTMLElement).blur?.();
+        }
       }
     },
   }));

@@ -290,6 +290,53 @@ describe('rate', () => {
       expect(handleBlur).toHaveBeenCalled();
     });
 
+    it('blur() removes focus from a star and calls onBlur once', () => {
+      const handleBlur = jest.fn();
+      const rateRef = React.createRef();
+      const { container } = render(<Rate ref={rateRef} onBlur={handleBlur} />);
+      const star = getStarHandler(container, 1);
+
+      act(() => star.focus());
+      expect(document.activeElement).toBe(star);
+      act(() => rateRef.current.blur());
+      expect(getRate(container).contains(document.activeElement)).toBe(false);
+      expect(handleBlur).toHaveBeenCalledTimes(1);
+    });
+
+    it('blur() keeps focus on a star in another rating', () => {
+      const rateRef = React.createRef();
+      render(<Rate ref={rateRef} />);
+      const { container } = render(<Rate />);
+      const star = getStarHandler(container, 0);
+
+      act(() => star.focus());
+      act(() => rateRef.current.blur());
+      expect(document.activeElement).toBe(star);
+    });
+
+    it('blur() does nothing when disabled', () => {
+      const rateRef = React.createRef();
+      const { container } = render(<Rate ref={rateRef} disabled />);
+      const star = getStarHandler(container, 0);
+
+      act(() => star.focus());
+      act(() => rateRef.current.blur());
+      expect(document.activeElement).toBe(star);
+    });
+
+    it('blur() removes focus from a star in a shadow root', () => {
+      const rateRef = React.createRef();
+      const { container } = render(<div />);
+      const shadowRoot = container.attachShadow({ mode: 'open' });
+      render(<Rate ref={rateRef} />, { container: shadowRoot });
+      const star = getStarHandler(shadowRoot, 0);
+
+      act(() => star.focus());
+      expect(shadowRoot.activeElement).toBe(star);
+      act(() => rateRef.current.blur());
+      expect(shadowRoot.activeElement).toBeNull();
+    });
+
     it('autoFocus', () => {
       const handleFocus = jest.fn();
       render(<Rate autoFocus count={3} value={1} onFocus={handleFocus} />);
