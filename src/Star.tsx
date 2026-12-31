@@ -8,6 +8,7 @@ export interface StarProps {
   prefixCls?: string;
   allowHalf?: boolean;
   disabled?: boolean;
+  keyboard?: boolean;
   onHover?: (e: React.MouseEvent<HTMLDivElement>, index: number) => void;
   onClick?: (
     e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>,
@@ -22,6 +23,7 @@ export interface StarProps {
 function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
   const {
     disabled,
+    keyboard = true,
     prefixCls,
     character,
     characterRender,
@@ -44,8 +46,15 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
   };
 
   const onInternalKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
-    if (e.keyCode === KeyCode.ENTER || e.keyCode === KeyCode.SPACE) {
-      e.preventDefault();
+    if (e.target !== e.currentTarget) {
+      return;
+    }
+
+    // Preserve the existing Enter behavior when keyboard controls are off.
+    if (e.keyCode === KeyCode.ENTER || (keyboard && e.keyCode === KeyCode.SPACE)) {
+      if (keyboard) {
+        e.preventDefault();
+      }
       onClick(e, index);
     }
   };

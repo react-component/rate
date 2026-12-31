@@ -65,7 +65,7 @@ describe('rate', () => {
       const handleChange = jest.fn();
       const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
       fireEvent.click(getStarHandler(container, 1));
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
     });
 
     it('click works in RTL', () => {
@@ -74,7 +74,7 @@ describe('rate', () => {
         <Rate count={3} value={1} direction="rtl" onChange={handleChange} />,
       );
       fireEvent.click(getStarHandler(container, 1));
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
     });
 
     it('support mouseMove', () => {
@@ -108,30 +108,61 @@ describe('rate', () => {
     });
 
     describe('support keyboard', () => {
+      const activationKeys = [
+        ['Enter', KeyCode.ENTER],
+        ['Space', KeyCode.SPACE],
+      ];
+
       it('left & right', () => {
         const handleChange = jest.fn();
         const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-        expect(handleChange).toBeCalledWith(0);
+        expect(handleChange).toHaveBeenCalledWith(0);
         handleChange.mockReset();
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-        expect(handleChange).toBeCalledWith(2);
+        expect(handleChange).toHaveBeenCalledWith(2);
       });
 
-      it('enter and space', () => {
+      it.each(activationKeys)('%s selects the focused star and prevents default', (_, keyCode) => {
         const handleChange = jest.fn();
-        const { container } = render(<Rate count={3} value={1} onChange={handleChange} />);
-        const handler = getStarHandler(container, 2);
-        const enterEvent = createEvent.keyDown(handler, { keyCode: KeyCode.ENTER });
-        const spaceEvent = createEvent.keyDown(handler, { keyCode: KeyCode.SPACE });
+        const onKeyDown = jest.fn();
+        const { container } = render(
+          <Rate count={3} value={1} onChange={handleChange} onKeyDown={onKeyDown} />,
+        );
+        const star = getStarHandler(container, 2);
+        act(() => star.focus());
+        expect(document.activeElement).toBe(star);
+        const event = createEvent.keyDown(star, { keyCode });
+        fireEvent(star, event);
 
-        fireEvent(handler, enterEvent);
-        fireEvent(handler, spaceEvent);
+        expect(handleChange).toHaveBeenCalledWith(3);
+        expect(handleChange).toHaveBeenCalledTimes(1);
+        expect(event.defaultPrevented).toBe(true);
+        expect(onKeyDown).toHaveBeenCalledTimes(1);
+      });
 
-        expect(handleChange).toHaveBeenNthCalledWith(1, 3);
-        expect(handleChange).toHaveBeenNthCalledWith(2, 3);
-        expect(enterEvent.defaultPrevented).toBe(true);
-        expect(spaceEvent.defaultPrevented).toBe(true);
+      it('ignores Space on a disabled star', () => {
+        const handleChange = jest.fn();
+        const { container } = render(<Rate disabled onChange={handleChange} />);
+        const star = getStarHandler(container, 0);
+        const event = createEvent.keyDown(star, { keyCode: KeyCode.SPACE });
+        fireEvent(star, event);
+
+        expect(handleChange).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+      });
+
+      it.each(activationKeys)('ignores %s keydown from a custom button', (_, keyCode) => {
+        const handleChange = jest.fn();
+        const { container } = render(
+          <Rate character={<button type="button">Star</button>} onChange={handleChange} />,
+        );
+        const button = container.querySelector('button');
+        const event = createEvent.keyDown(button, { keyCode });
+        fireEvent(button, event);
+
+        expect(handleChange).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
       });
     });
 
@@ -142,10 +173,10 @@ describe('rate', () => {
           <Rate count={3} value={1} direction="rtl" onChange={handleChange} />,
         );
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-        expect(handleChange).toBeCalledWith(2);
+        expect(handleChange).toHaveBeenCalledWith(2);
         handleChange.mockReset();
         fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-        expect(handleChange).toBeCalledWith(0);
+        expect(handleChange).toHaveBeenCalledWith(0);
       });
 
       it('enter', () => {
@@ -154,7 +185,7 @@ describe('rate', () => {
           <Rate count={3} value={1} direction="rtl" onChange={handleChange} />,
         );
         fireEvent.keyDown(getStarHandler(container, 2), { keyCode: KeyCode.ENTER });
-        expect(handleChange).toBeCalledWith(3);
+        expect(handleChange).toHaveBeenCalledWith(3);
       });
     });
   });
@@ -207,10 +238,10 @@ describe('rate', () => {
         <Rate count={3} value={1.5} allowHalf onChange={handleChange} />,
       );
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-      expect(handleChange).toBeCalledWith(1);
+      expect(handleChange).toHaveBeenCalledWith(1);
       handleChange.mockReset();
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
     });
 
     it('support keyboard in RTL', () => {
@@ -219,10 +250,10 @@ describe('rate', () => {
         <Rate count={3} value={1.5} allowHalf direction="rtl" onChange={handleChange} />,
       );
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
-      expect(handleChange).toBeCalledWith(2);
+      expect(handleChange).toHaveBeenCalledWith(2);
       handleChange.mockReset();
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.RIGHT });
-      expect(handleChange).toBeCalledWith(1);
+      expect(handleChange).toHaveBeenCalledWith(1);
     });
 
     it('hover Rate of allowHalf', () => {
@@ -254,13 +285,13 @@ describe('rate', () => {
       );
       fireEvent.click(getStarHandler(container, 3));
       fireEvent.click(getStarHandler(container, 3));
-      expect(handleChange).toBeCalledWith(4);
+      expect(handleChange).toHaveBeenCalledWith(4);
     });
     it('allowClear is true', () => {
       const handleChange = jest.fn();
       const { container } = render(<Rate count={5} value={4} onChange={handleChange} />);
       fireEvent.click(getStarHandler(container, 3));
-      expect(handleChange).toBeCalledWith(0);
+      expect(handleChange).toHaveBeenCalledWith(0);
     });
     it('cleaned star disable hover', () => {
       const { container } = render(<Rate count={5} defaultValue={4} />);
@@ -285,7 +316,7 @@ describe('rate', () => {
       act(() => {
         rateRef.current.focus();
       });
-      expect(handleFocus).toBeCalled();
+      expect(handleFocus).toHaveBeenCalled();
     });
 
     it('blur()', () => {
@@ -296,13 +327,13 @@ describe('rate', () => {
         rateRef.current.focus();
         rateRef.current.blur();
       });
-      expect(handleBlur).toBeCalled();
+      expect(handleBlur).toHaveBeenCalled();
     });
 
     it('autoFocus', () => {
       const handleFocus = jest.fn();
       render(<Rate autoFocus count={3} value={1} onFocus={handleFocus} />);
-      expect(handleFocus).toBeCalled();
+      expect(handleFocus).toHaveBeenCalled();
     });
   });
 
@@ -359,6 +390,13 @@ describe('rate', () => {
       fireEvent.keyDown(getRate(container), { keyCode: KeyCode.LEFT });
       expect(mockChange).not.toHaveBeenCalled();
       expect(mockKeyDown).toHaveBeenCalled();
+
+      const star = getStarHandler(container, 0);
+      const event = createEvent.keyDown(star, { keyCode: KeyCode.SPACE });
+      fireEvent(star, event);
+      expect(mockChange).not.toHaveBeenCalled();
+      expect(event.defaultPrevented).toBe(false);
+      expect(mockKeyDown).toHaveBeenCalledTimes(2);
     });
   });
 
