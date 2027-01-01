@@ -4,6 +4,7 @@ import React from 'react';
 
 export interface StarProps {
   value?: number;
+  checked?: boolean;
   index?: number;
   prefixCls?: string;
   allowHalf?: boolean;
@@ -28,6 +29,7 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
     index,
     count,
     value,
+    checked = false,
     allowHalf,
     focused,
     onHover,
@@ -84,7 +86,7 @@ function Star(props: StarProps, ref: React.Ref<HTMLLIElement>) {
         onKeyDown={disabled ? null : onInternalKeyDown}
         onMouseMove={disabled ? null : onInternalHover}
         role="radio"
-        aria-checked={value > index ? 'true' : 'false'}
+        aria-checked={checked}
         aria-posinset={index + 1}
         aria-setsize={count}
         tabIndex={disabled ? -1 : 0}

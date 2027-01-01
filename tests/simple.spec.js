@@ -2,6 +2,7 @@ import { KeyCode } from '@rc-component/util';
 import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import Rate from '../src';
+import Star from '../src/Star';
 
 const getRate = (container) => container.querySelector('.rc-rate');
 const getStars = (container) => Array.from(container.querySelectorAll('li'));
@@ -32,6 +33,39 @@ const mockStarRect = (container, index, width = 2) => {
 };
 
 describe('rate', () => {
+  it('renders an unchecked star when checked is omitted', () => {
+    const { getByRole } = render(<Star index={0} count={1} value={1} prefixCls="rc-rate-star" />);
+
+    expect(getByRole('radio').getAttribute('aria-checked')).toBe('false');
+  });
+
+  it('keeps only the committed rating checked during hover and after clearing', () => {
+    const { container, getAllByRole } = render(<Rate defaultValue={3} />);
+    const checked = () => getAllByRole('radio').map((star) => star.getAttribute('aria-checked'));
+    const selected = ['false', 'false', 'true', 'false', 'false'];
+
+    expect(checked()).toEqual(selected);
+    fireEvent.mouseMove(getStarHandler(container, 4));
+    expect(getStar(container, 4).className).toContain('rc-rate-star-full');
+    expect(checked()).toEqual(selected);
+
+    fireEvent.click(getStarHandler(container, 2));
+    expect(checked()).toEqual(['false', 'false', 'false', 'false', 'false']);
+  });
+
+  it('checks the partially filled star for a half rating', () => {
+    const { getAllByRole } = render(<Rate value={1.5} allowHalf disabled />);
+    const stars = getAllByRole('radio');
+    expect(stars.filter((star) => star.getAttribute('aria-checked') === 'true')).toEqual([
+      stars[1],
+    ]);
+  });
+
+  it('does not check an empty star for a fractional value below a half step', () => {
+    const { getAllByRole } = render(<Rate value={2.3} allowHalf />);
+    expect(getAllByRole('radio', { checked: true })).toEqual([getAllByRole('radio')[1]]);
+  });
+
   describe('full', () => {
     it('render works', () => {
       const { container } = render(<Rate count={3} value={1} className="custom" />);
